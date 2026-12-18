@@ -34,9 +34,8 @@ export function AddressSearch({
 
     (async () => {
       try {
-        const { setOptions, importLibrary } = await import(
-          "@googlemaps/js-api-loader"
-        );
+        const { setOptions, importLibrary } =
+          await import("@googlemaps/js-api-loader");
 
         if (!mapsOptionsSet) {
           setOptions({ key, v: "weekly" });
@@ -50,6 +49,11 @@ export function AddressSearch({
           includedRegionCodes: ["ca"],
         });
         el.style.width = "100%";
+        el.style.colorScheme = "light";
+        el.style.backgroundColor = "#ffffff";
+        el.style.color = "#0f172a";
+        el.style.border = "1px solid #e2e8f0";
+        el.style.borderRadius = "0.375rem";
         host.current.appendChild(el);
 
         el.addEventListener("gmp-select", async (event) => {
@@ -62,7 +66,7 @@ export function AddressSearch({
             const c = place.addressComponents?.find((x) =>
               x.types.includes(type),
             );
-            return c ? (short ? c.shortText : c.longText) ?? "" : "";
+            return c ? ((short ? c.shortText : c.longText) ?? "") : "";
           };
 
           onSelectRef.current({
