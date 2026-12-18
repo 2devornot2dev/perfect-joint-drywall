@@ -94,6 +94,7 @@ export async function getJobFormOptions() {
       select: {
         id: true,
         name: true,
+        company: true,
         trade: true,
       },
       orderBy: { name: "asc" },
@@ -237,3 +238,74 @@ export async function updateJobStatus(jobId: string, status: JobStatusValue) {
     return { status: "error" as const, message: "Failed to update status." };
   }
 }
+
+export async function getJobById(jobId: string) {
+  const job = await prisma.job.findUnique({
+    where: { id: jobId },
+    include: {
+      client: {
+        select: {
+          id: true,
+          name: true,
+          company: true,
+          email: true,
+          phone: true,
+          address: true,
+          city: true,
+          province: true,
+          postalCode: true,
+          notes: true,
+        },
+      },
+      assignments: {
+        include: {
+          contractor: {
+            select: {
+              id: true,
+              name: true,
+              company: true,
+              trade: true,
+              phone: true,
+              email: true,
+            },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+      },
+      quotes: {
+        select: {
+          id: true,
+          number: true,
+          version: true,
+          status: true,
+          title: true,
+          subtotal: true,
+          taxAmount: true,
+          total: true,
+          validUntil: true,
+          sentAt: true,
+          respondedAt: true,
+          createdAt: true,
+        },
+        orderBy: [{ version: "desc" }, { createdAt: "desc" }],
+      },
+    },
+  });
+
+  if (!job) return null;
+
+  // Convert Prisma Decimals → plain numbers for Client Components
+  return {
+    ...job,
+    quotedPrice: job.quotedPrice ? Number(job.quotedPrice) : null,
+    finalPrice: job.finalPrice ? Number(job.finalPrice) : null,
+    quotes: job.quotes.map((q) => ({
+      ...q,
+      subtotal: Number(q.subtotal),
+      taxAmount: q.taxAmount ? Number(q.taxAmount) : null,
+      total: Number(q.total),
+    })),
+  };
+}
+
+export type SingleJob = NonNullable<Awaited<ReturnType<typeof getJobById>>>;

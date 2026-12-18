@@ -14,6 +14,7 @@ import {
 import type { JobStatusValue, UserJob } from "@/lib/actions/job-actions";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const STATUS_OPTIONS: { value: JobStatusValue; label: string }[] = [
   { value: "LEAD", label: "Lead" },
@@ -87,7 +88,12 @@ export function JobCard({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="truncate text-base font-bold text-slate-900">
+                  <Link
+                  href={`jobs/${job.id}`}
+                  className="decoration-1 decoration-primary underline hover:text-primary duration-150"
+                  >
                   {job.title}
+                  </Link>
                 </h2>
                 <StatusBadge status={job.status} />
                 {amount != null && (

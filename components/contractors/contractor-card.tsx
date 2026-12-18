@@ -13,6 +13,7 @@ import {
 import type { UserContractor } from "@/lib/actions/contractor-actions";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 type ContractorCardProps = {
   contractor: UserContractor | null;
@@ -64,8 +65,14 @@ export function ContractorCard({ contractor, onClose }: ContractorCardProps) {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="truncate text-base font-bold text-slate-900">
-                  {contractor.name}
+                  <Link
+                    href={`contractors/${contractor.id}`}
+                    className="decoration-1 decoration-primary underline hover:text-primary duration-150"
+                  >
+                    {contractor.name}
+                  </Link>
                 </h2>
+
                 {contractor.trade && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-medium text-orange-700">
                     <HardHat className="size-3" />

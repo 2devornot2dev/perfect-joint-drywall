@@ -136,3 +136,57 @@ export async function deleteContractor(id: string) {
     return { status: "error" as const, message: "Failed to delete contractor." };
   }
 }
+
+export async function getContractorById(id: string) {
+  const contractor = await prisma.contractor.findUnique({
+    where: { id },
+    include: {
+      assignments: {
+        include: {
+          job: {
+            include: {
+              client: {
+                select: {
+                  id: true,
+                  name: true,
+                  company: true,
+                },
+              },
+              scopes: {
+                select: {
+                  status: true,
+                },
+              },
+              _count: {
+                select: {
+                  photos: true,
+                },
+              },
+            },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+      },
+    },
+  });
+
+  if (!contractor) return null;
+
+  // Convert Prisma Decimals → plain numbers for Client Components
+  return {
+    ...contractor,
+    hourlyRate: contractor.hourlyRate ? Number(contractor.hourlyRate) : null,
+    assignments: contractor.assignments.map((a) => ({
+      ...a,
+      job: {
+        ...a.job,
+        quotedPrice: a.job.quotedPrice ? Number(a.job.quotedPrice) : null,
+        finalPrice: a.job.finalPrice ? Number(a.job.finalPrice) : null,
+      },
+    })),
+  };
+}
+
+export type SingleContractor = NonNullable<
+  Awaited<ReturnType<typeof getContractorById>>
+>;

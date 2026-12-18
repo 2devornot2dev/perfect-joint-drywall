@@ -36,6 +36,16 @@ const JOB_STATUSES = [
   { value: "COMPLETED", label: "Completed" },
 ];
 
+const inputClass = cn(
+  ctl,
+  "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 shadow-xs",
+);
+
+const selectTriggerClass = cn(
+  triggerCtl,
+  "w-full border-slate-300 bg-white text-slate-900 shadow-xs",
+);
+
 // Local YYYY-MM-DD (avoids UTC shift in Eastern time)
 function toLocalDateStr(date: Date) {
   const y = date.getFullYear();
@@ -78,8 +88,8 @@ function QuickPill({
       className={cn(
         "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-8",
         active
-          ? "border-foreground bg-foreground text-background"
-          : "border-input bg-background text-foreground hover:bg-muted",
+          ? "border-slate-900 bg-slate-900 text-white shadow-xs"
+          : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900",
       )}
     >
       {children}
@@ -120,7 +130,7 @@ export function CreateJobDialog({
 
   // Progressive disclosure (matching job-info-step.tsx)
   const [addressOpen, setAddressOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
 
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
@@ -149,7 +159,7 @@ export function CreateJobDialog({
     setShowStartPicker(false);
     setShowEndPicker(false);
     setAddressOpen(false);
-    setMoreOpen(false);
+    setNotesOpen(false);
     setAddress("");
     setCity("");
     setProvince("ON");
@@ -208,10 +218,10 @@ export function CreateJobDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 max-sm:top-auto max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-t-2xl max-sm:rounded-b-none sm:max-h-[85dvh] sm:max-w-xl">
-        <DialogHeader className="shrink-0 border-b px-4 pt-5 pb-3.5 text-left sm:px-6">
-          <DialogTitle>New job</DialogTitle>
-          <DialogDescription>
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden bg-slate-50 p-0 max-sm:top-auto max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-t-2xl max-sm:rounded-b-none sm:max-h-[85dvh] sm:max-w-xl">
+        <DialogHeader className="shrink-0 border-b border-slate-200 bg-white px-4 pt-5 pb-3.5 text-left sm:px-6">
+          <DialogTitle className="text-slate-900">New job</DialogTitle>
+          <DialogDescription className="text-slate-600">
             Create a job for an existing client and optionally assign crew.
           </DialogDescription>
         </DialogHeader>
@@ -236,17 +246,21 @@ export function CreateJobDialog({
             <input key={id} type="hidden" name="contractorIds" value={id} />
           ))}
 
-          <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+          <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:space-y-5 sm:px-6 sm:py-5">
             {error && (
               <p
                 role="alert"
-                className="rounded-lg bg-destructive/10 p-2.5 text-sm text-destructive"
+                className="rounded-lg border border-destructive/20 bg-destructive/10 p-2.5 text-sm text-destructive"
               >
                 {error}
               </p>
             )}
 
-            <Field name="job-title" title="Job title *" error={fieldErrors.title?.[0]}>
+            <Field
+              name="job-title"
+              title="Job title *"
+              error={fieldErrors.title?.[0]}
+            >
               <Input
                 id="job-title"
                 name="title"
@@ -254,7 +268,7 @@ export function CreateJobDialog({
                 autoCapitalize="sentences"
                 enterKeyHint="next"
                 placeholder="e.g. Basement Framing & Drywall"
-                className={ctl}
+                className={inputClass}
               />
             </Field>
 
@@ -270,7 +284,7 @@ export function CreateJobDialog({
                   value={clientId}
                   onValueChange={handleClientChange}
                 >
-                  <SelectTrigger id="job-client" className={triggerCtl}>
+                  <SelectTrigger id="job-client" className={selectTriggerClass}>
                     <SelectValue placeholder="Select client…" />
                   </SelectTrigger>
                   <SelectContent>
@@ -282,7 +296,7 @@ export function CreateJobDialog({
                   </SelectContent>
                 </Select>
                 {clients.length === 0 && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-slate-500">
                     Add a client first before creating a job.
                   </p>
                 )}
@@ -295,7 +309,7 @@ export function CreateJobDialog({
                   value={status}
                   onValueChange={(v) => v && setStatus(v)}
                 >
-                  <SelectTrigger id="job-status" className={triggerCtl}>
+                  <SelectTrigger id="job-status" className={selectTriggerClass}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -324,16 +338,25 @@ export function CreateJobDialog({
                 min="0"
                 placeholder="Leave blank if TBD"
                 enterKeyHint="next"
-                className={ctl}
+                className={inputClass}
               />
             </Field>
 
             {/* Quick Start / End schedule buttons */}
-            <div className="space-y-4 rounded-xl border p-3.5 sm:p-4">
+            <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium">Start date</Label>
-                  <span className="text-xs text-muted-foreground">
+                  <Label className="text-sm font-medium text-slate-900">
+                    Start date
+                  </Label>
+                  <span
+                    className={cn(
+                      "rounded-md px-2 py-0.5 text-xs font-medium",
+                      startDate
+                        ? "bg-slate-100 text-slate-800"
+                        : "bg-slate-100 text-slate-500",
+                    )}
+                  >
                     {startDate ? formatShortDate(startDate) : "TBD"}
                   </span>
                 </div>
@@ -387,7 +410,7 @@ export function CreateJobDialog({
                       setStartDate(next);
                       if (endDate && next && endDate < next) setEndDate(next);
                     }}
-                    className={cn(ctl, "mt-2 w-full min-w-0")}
+                    className={cn(inputClass, "mt-2 w-full min-w-0")}
                   />
                 )}
                 {fieldErrors.startDate?.[0] && (
@@ -397,10 +420,19 @@ export function CreateJobDialog({
                 )}
               </div>
 
-              <div className="space-y-2 border-t pt-3.5">
+              <div className="space-y-2 border-t border-slate-200 pt-3.5">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium">End date</Label>
-                  <span className="text-xs text-muted-foreground">
+                  <Label className="text-sm font-medium text-slate-900">
+                    End date
+                  </Label>
+                  <span
+                    className={cn(
+                      "rounded-md px-2 py-0.5 text-xs font-medium",
+                      endDate
+                        ? "bg-slate-100 text-slate-800"
+                        : "bg-slate-100 text-slate-500",
+                    )}
+                  >
                     {endDate ? formatShortDate(endDate) : "TBD"}
                   </span>
                 </div>
@@ -458,7 +490,7 @@ export function CreateJobDialog({
                     min={startDate || undefined}
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className={cn(ctl, "mt-2 w-full min-w-0")}
+                    className={cn(inputClass, "mt-2 w-full min-w-0")}
                   />
                 )}
                 {fieldErrors.endDate?.[0] && (
@@ -469,14 +501,45 @@ export function CreateJobDialog({
               </div>
             </div>
 
+            {/* Assign crew — always visible when contractors exist, GC company name only */}
+            {contractors.length > 0 && (
+              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium text-slate-900">
+                    Assign crew
+                  </Label>
+                  <span className="text-xs text-slate-500">
+                    {selectedCrew.length > 0
+                      ? `${selectedCrew.length} selected`
+                      : "Optional"}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {contractors.map((c) => {
+                    const active = selectedCrew.includes(c.id);
+                    const label = c.company?.trim() || c.name;
+                    return (
+                      <QuickPill
+                        key={c.id}
+                        active={active}
+                        onClick={() => toggleCrew(c.id)}
+                      >
+                        {label}
+                      </QuickPill>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Job site address — same toggle pattern as job-info-step.tsx */}
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 {addressOpen ? (
                   <>
-                    <p className="text-sm font-medium">
+                    <p className="text-sm font-medium text-slate-900">
                       Job site
-                      <span className="font-normal text-muted-foreground">
+                      <span className="font-normal text-slate-500">
                         {" "}
                         · optional
                       </span>
@@ -485,7 +548,7 @@ export function CreateJobDialog({
                       type="button"
                       onClick={() => setAddressOpen(false)}
                       aria-expanded={addressOpen}
-                      className="rounded-sm text-xs text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                      className="rounded-sm text-xs font-medium text-slate-600 underline underline-offset-4 outline-none hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-ring/50"
                     >
                       Hide address
                     </button>
@@ -495,7 +558,7 @@ export function CreateJobDialog({
                     type="button"
                     onClick={() => setAddressOpen(true)}
                     aria-expanded={addressOpen}
-                    className="rounded-sm text-left text-xs text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                    className="rounded-sm text-left text-xs font-medium text-slate-600 underline underline-offset-4 outline-none hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
                     {addressSummary
                       ? `Job site: ${addressSummary} · Edit`
@@ -505,7 +568,7 @@ export function CreateJobDialog({
               </div>
 
               {addressOpen && (
-                <div className="space-y-4 animate-in fade-in duration-200">
+                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs animate-in fade-in duration-200 sm:p-4">
                   {open && (
                     <AddressSearch
                       onSelect={(a) => {
@@ -525,7 +588,7 @@ export function CreateJobDialog({
                       enterKeyHint="next"
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
-                      className={ctl}
+                      className={inputClass}
                     />
                   </Field>
 
@@ -539,7 +602,7 @@ export function CreateJobDialog({
                           enterKeyHint="next"
                           value={city}
                           onChange={(e) => setCity(e.target.value)}
-                          className={ctl}
+                          className={inputClass}
                         />
                       </Field>
                     </div>
@@ -552,7 +615,7 @@ export function CreateJobDialog({
                         enterKeyHint="next"
                         value={province}
                         onChange={(e) => setProvince(e.target.value)}
-                        className={ctl}
+                        className={inputClass}
                       />
                     </Field>
                     <Field name="job-postalCode" title="Postal code">
@@ -569,7 +632,7 @@ export function CreateJobDialog({
                         onChange={(e) =>
                           setPostalCode(e.target.value.toUpperCase())
                         }
-                        className={ctl}
+                        className={inputClass}
                       />
                     </Field>
                   </div>
@@ -577,77 +640,53 @@ export function CreateJobDialog({
               )}
             </div>
 
-            {/* Crew & scope — collapsible card matching job-info-step.tsx */}
-            <div className="rounded-xl border">
+            {/* Scope / description — collapsible card matching job-info-step.tsx */}
+            {/* <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
               <button
                 type="button"
-                onClick={() => setMoreOpen((v) => !v)}
-                aria-expanded={moreOpen}
-                className="flex min-h-12 w-full items-center justify-between rounded-xl px-4 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                onClick={() => setNotesOpen((v) => !v)}
+                aria-expanded={notesOpen}
+                className="flex min-h-12 w-full items-center justify-between rounded-xl px-4 text-sm font-medium text-slate-900 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <span>
-                  Crew & scope
-                  <span className="font-normal text-muted-foreground">
-                    {selectedCrew.length > 0
-                      ? ` · ${selectedCrew.length} selected`
-                      : " · optional"}
+                  Scope / description
+                  <span className="font-normal text-slate-500">
+                    {" "}
+                    · optional
                   </span>
                 </span>
                 <ChevronDown
                   className={cn(
-                    "size-4 text-muted-foreground transition-transform duration-200",
-                    moreOpen && "rotate-180",
+                    "size-4 text-slate-500 transition-transform duration-200",
+                    notesOpen && "rotate-180",
                   )}
                 />
               </button>
 
               <div
                 className={cn(
-                  "space-y-4 border-t p-4",
-                  !moreOpen && "hidden",
+                  "border-t border-slate-200 p-4",
+                  !notesOpen && "hidden",
                 )}
               >
-                {contractors.length > 0 && (
-                  <div className="space-y-2">
-                    <Label>Assign crew</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {contractors.map((c) => {
-                        const active = selectedCrew.includes(c.id);
-                        return (
-                          <QuickPill
-                            key={c.id}
-                            active={active}
-                            onClick={() => toggleCrew(c.id)}
-                          >
-                            {c.name}
-                            {c.trade ? ` · ${c.trade}` : ""}
-                          </QuickPill>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                <Field name="job-description" title="Scope / description" optional>
-                  <Textarea
-                    id="job-description"
-                    name="description"
-                    rows={3}
-                    placeholder="Ceiling height, finish level, materials, special notes…"
-                    className="text-base sm:text-sm"
-                  />
-                </Field>
+                <Textarea
+                  id="job-description"
+                  name="description"
+                  rows={3}
+                  placeholder="Ceiling height, finish level, materials, special notes…"
+                  className="border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 shadow-xs sm:text-sm"
+                />
               </div>
-            </div>
+            </div> */}
           </div>
 
-          <DialogFooter className="m-0 shrink-0 flex-row gap-2 rounded-none border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-end sm:px-6 sm:py-4">
+          <DialogFooter className="m-0 shrink-0 flex-row gap-2 rounded-none border-t border-slate-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_-6px_rgba(15,23,42,0.08)] sm:justify-end sm:px-6 sm:py-4 sm:shadow-none">
             <Button
               type="button"
               variant="outline"
               onClick={() => handleOpenChange(false)}
               disabled={submitting}
-              className="h-11 flex-1 sm:h-9 sm:flex-none"
+              className="h-11 flex-1 border-slate-300 bg-white text-slate-900 hover:bg-slate-50 sm:h-9 sm:flex-none"
             >
               Cancel
             </Button>

@@ -127,3 +127,71 @@ export async function deleteClient(id: string) {
     return { status: "error" as const, message: "Failed to delete client." };
   }
 }
+
+export async function getClientById(id: string) {
+  const client = await prisma.client.findUnique({
+    where: { id },
+    include: {
+      jobs: {
+        include: {
+          _count: {
+            select: { photos: true },
+          },
+          scopes: {
+            select: { status: true },
+          },
+          assignments: {
+            select: {
+              id: true,
+              contractor: {
+                select: {
+                  id: true,
+                  name: true,
+                  company: true,
+                },
+              },
+            },
+          },
+          quotes: {
+            select: {
+              id: true,
+              number: true,
+              version: true,
+              status: true,
+              title: true,
+              subtotal: true,
+              taxAmount: true,
+              total: true,
+              validUntil: true,
+              createdAt: true,
+            },
+            orderBy: [{ version: "desc" }, { createdAt: "desc" }],
+          },
+        },
+        orderBy: { createdAt: "desc" },
+      },
+    },
+  });
+
+  if (!client) return null;
+
+  // Convert Prisma Decimals → plain numbers for Client Components
+  return {
+    ...client,
+    jobs: client.jobs.map((job) => ({
+      ...job,
+      quotedPrice: job.quotedPrice ? Number(job.quotedPrice) : null,
+      finalPrice: job.finalPrice ? Number(job.finalPrice) : null,
+      quotes: job.quotes.map((q) => ({
+        ...q,
+        subtotal: Number(q.subtotal),
+        taxAmount: q.taxAmount ? Number(q.taxAmount) : null,
+        total: Number(q.total),
+      })),
+    })),
+  };
+}
+
+export type SingleClient = NonNullable<
+  Awaited<ReturnType<typeof getClientById>>
+>;

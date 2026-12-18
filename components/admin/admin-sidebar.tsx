@@ -11,6 +11,7 @@ import {
   Settings,
   Menu,
   X,
+  CircuitBoard,
 } from "lucide-react";
 
 const navigation = [
@@ -34,6 +35,12 @@ const navigation = [
     href: "/admin/jobs",
     icon: BriefcaseBusiness,
   },
+  {
+    label: "Billy AI",
+    href: "/admin/billy",
+    icon: CircuitBoard
+
+  }
 ];
 
 /**
