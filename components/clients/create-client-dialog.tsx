@@ -253,7 +253,7 @@ export function CreateClientDialog({
             </div>
           </div>
 
-          <DialogFooter className="shrink-0 flex-row gap-2 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-end sm:px-6 sm:pb-4">
+        <DialogFooter className="m-0 shrink-0 flex-row gap-2 rounded-none border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-end sm:px-6 sm:py-4">
             <Button
               type="button"
               variant="outline"
