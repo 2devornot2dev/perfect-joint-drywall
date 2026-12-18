@@ -59,7 +59,7 @@ export default function Navbar() {
             <span className="text-lg font-bold tracking-tight text-gray-900">
               Perfect Joint
             </span>
-            <span className="text-xs font-medium uppercase tracking-widest text-primary">
+            <span className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
               Drywall &amp; Carpentry
             </span>
           </div>
