@@ -1,9 +1,7 @@
-
 "use client";
 
 import {
   Activity,
-  ArrowDownRight,
   ArrowUpRight,
   BriefcaseBusiness,
   CalendarDays,
@@ -185,7 +183,7 @@ function StatusBadge({ status }: { status: string }) {
 
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${styles[status] ?? "bg-slate-100 text-slate-600"}`}
+      className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${styles[status] ?? "bg-slate-100 text-slate-600"}`}
     >
       {labels[status] ?? status}
     </span>
@@ -194,25 +192,25 @@ function StatusBadge({ status }: { status: string }) {
 
 export default function AdminDashboardPage() {
   return (
-    <div className="min-h-full space-y-6 p-5 lg:p-7">
+    <div className="min-h-full space-y-4 p-3 sm:space-y-6 sm:p-5 lg:p-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Here's what's happening with your business.
+            Here&apos;s what&apos;s happening with your business.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-2 rounded-lg border bg-white px-3 py-2 text-sm text-slate-600">
-            <CalendarDays className="size-4" />
+          <div className="flex flex-1 items-center gap-2 rounded-lg border bg-white px-3 py-2 text-sm text-slate-600 sm:flex-none">
+            <CalendarDays className="size-4 shrink-0" />
             December 2026
           </div>
 
-          <button className="flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700">
+          <button className="flex shrink-0 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700">
             <Plus className="size-4" />
             New Job
           </button>
@@ -220,31 +218,31 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
 
           return (
             <div
               key={stat.label}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
             >
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-xs font-medium text-slate-500 sm:text-sm">
                   {stat.label}
                 </p>
 
-                <div className={`rounded-lg p-2 ${stat.iconBg}`}>
-                  <Icon className={`size-5 ${stat.iconColor}`} />
+                <div className={`shrink-0 rounded-lg p-1.5 sm:p-2 ${stat.iconBg}`}>
+                  <Icon className={`size-4 sm:size-5 ${stat.iconColor}`} />
                 </div>
               </div>
 
-              <div className="mt-4 flex items-end justify-between gap-2">
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              <div className="mt-3 flex flex-wrap items-end justify-between gap-x-2 gap-y-1 sm:mt-4">
+                <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                   {stat.value}
                 </h2>
 
-                <span className="mb-1 flex items-center gap-1 text-xs font-semibold text-emerald-600">
+                <span className="mb-0.5 flex items-center gap-1 text-xs font-semibold text-emerald-600">
                   <ArrowUpRight className="size-3.5" />
                   {stat.change}
                 </span>
@@ -259,10 +257,10 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Charts */}
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
         {/* Revenue Chart */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
-          <div className="mb-6 flex items-center justify-between">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 xl:col-span-2">
+          <div className="mb-5 flex items-start justify-between gap-3 sm:mb-6">
             <div>
               <h3 className="font-semibold text-slate-900">
                 Revenue Overview
@@ -272,20 +270,22 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <span className="rounded-lg bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">
+            <span className="shrink-0 rounded-lg bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">
               This year
             </span>
           </div>
 
           <div className="mb-5">
-            <p className="text-3xl font-bold text-slate-900">$42,800</p>
+            <p className="text-2xl font-bold text-slate-900 sm:text-3xl">
+              $42,800
+            </p>
             <p className="mt-1 flex items-center gap-1 text-xs text-emerald-600">
               <ArrowUpRight className="size-3.5" />
               18.6% compared to last month
             </p>
           </div>
 
-          <div className="h-[260px] w-full">
+          <div className="h-[220px] w-full sm:h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={revenueData}
@@ -324,6 +324,8 @@ export default function AdminDashboardPage() {
                   tickLine={false}
                   tick={{ fill: "#94a3b8", fontSize: 12 }}
                   dy={10}
+                  interval="preserveStartEnd"
+                  minTickGap={12}
                 />
 
                 <YAxis
@@ -359,7 +361,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Job Status Chart */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           <div>
             <h3 className="font-semibold text-slate-900">
               Job Breakdown
@@ -432,10 +434,10 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Recent Jobs and Upcoming Schedule */}
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
         {/* Recent Jobs */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:col-span-2">
-          <div className="flex items-center justify-between border-b border-slate-100 p-5">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:col-span-2">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 p-4 sm:p-5">
             <div>
               <h3 className="font-semibold text-slate-900">
                 Recent Jobs
@@ -445,7 +447,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <button className="text-sm font-medium text-teal-700 hover:text-teal-900">
+            <button className="shrink-0 text-sm font-medium text-teal-700 hover:text-teal-900">
               View all
             </button>
           </div>
@@ -454,10 +456,13 @@ export default function AdminDashboardPage() {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs text-slate-500">
                 <tr>
-                  <th className="px-5 py-3 font-medium">Job</th>
-                  <th className="px-5 py-3 font-medium">Client</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 text-right font-medium">
+                  <th className="px-4 py-3 font-medium sm:px-5">Job</th>
+                  {/* Client is shown under the job title on mobile */}
+                  <th className="hidden px-5 py-3 font-medium sm:table-cell">
+                    Client
+                  </th>
+                  <th className="px-3 py-3 font-medium sm:px-5">Status</th>
+                  <th className="px-4 py-3 text-right font-medium sm:px-5">
                     Amount
                   </th>
                 </tr>
@@ -469,24 +474,27 @@ export default function AdminDashboardPage() {
                     key={job.id}
                     className="transition-colors hover:bg-slate-50"
                   >
-                    <td className="px-5 py-4">
+                    <td className="px-4 py-4 sm:px-5">
                       <p className="font-medium text-slate-900">
                         {job.title}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500 sm:hidden">
+                        {job.client}
                       </p>
                       <p className="mt-1 text-xs text-slate-400">
                         {job.id} · {job.location}
                       </p>
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 text-slate-600">
+                    <td className="hidden whitespace-nowrap px-5 py-4 text-slate-600 sm:table-cell">
                       {job.client}
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4">
+                    <td className="whitespace-nowrap px-3 py-4 sm:px-5">
                       <StatusBadge status={job.status} />
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 text-right font-semibold text-slate-900">
+                    <td className="whitespace-nowrap px-4 py-4 text-right font-semibold text-slate-900 sm:px-5">
                       {job.amount}
                     </td>
                   </tr>
@@ -497,8 +505,8 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Upcoming Schedule */}
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-100 p-5">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-100 p-4 sm:p-5">
             <div>
               <h3 className="font-semibold text-slate-900">
                 Upcoming Jobs
@@ -560,7 +568,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Bottom Summary */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
         <div className="flex items-center gap-3 rounded-xl border bg-white p-4">
           <div className="rounded-lg bg-green-50 p-2.5">
             <CheckCircle2 className="size-5 text-green-600" />
