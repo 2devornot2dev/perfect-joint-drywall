@@ -8,11 +8,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen">
+    <div className="flex h-screen overflow-hidden">
       <AdminSidebar />
 
-      <main className="min-w-0 flex-1 overflow-y-auto bg-muted/30 p-6">
-        {children}
+      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-muted p-6">
+        <div className="flex-1 rounded-md bg-white shadow-sm">
+          {children}
+        </div>
       </main>
     </div>
   );

@@ -1,0 +1,169 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+
+enum UserRole {
+  ADMIN
+  CLIENT
+  CONTRACTOR
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          UserRole  @default(CLIENT)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model Client {
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+
+  company     String?
+  address     String?
+  city        String?
+  province    String?
+  postalCode  String?
+
+  notes       String?
+
+  jobs        Job[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Contractor {
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+
+  company     String?
+  trade       String?
+  hourlyRate  Decimal? @db.Decimal(10, 2)
+
+  notes       String?
+
+  assignments JobAssignment[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum JobStatus {
+  LEAD
+  QUOTED
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+
+  status      JobStatus @default(LEAD)
+
+  address     String
+  city        String
+  province    String
+  postalCode  String?
+
+  startDate   DateTime?
+  endDate     DateTime?
+
+  quotedPrice Decimal?  @db.Decimal(10, 2)
+  finalPrice  Decimal?  @db.Decimal(10, 2)
+
+  clientId    String
+  client      Client    @relation(fields: [clientId], references: [id])
+
+  assignments JobAssignment[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model JobAssignment {
+  id           String     @id @default(cuid())
+
+  jobId        String
+  contractorId String
+
+  job          Job        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  contractor   Contractor @relation(fields: [contractorId], references: [id])
+
+  createdAt    DateTime   @default(now())
+
+  @@unique([jobId, contractorId])
+}
