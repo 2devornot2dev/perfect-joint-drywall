@@ -1,9 +1,11 @@
+import { ContractorsWrapper } from "@/components/contractors/contractors-wrapper"
+import { getAllContractors } from "@/lib/actions/contractor-actions"
+
+
+
 export default async function AdminContractorsPage() {
-    return (
-        <main>
-            <div>
-                Admin Contractors Page
-            </div>
-        </main>
-    )
+
+    const contractors = await getAllContractors()
+
+    return <ContractorsWrapper contractors={contractors} />
 }

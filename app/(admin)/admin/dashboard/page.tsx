@@ -192,7 +192,7 @@ function StatusBadge({ status }: { status: string }) {
 
 export default function AdminDashboardPage() {
   return (
-    <div className="min-h-full space-y-4 p-3 sm:space-y-6 sm:p-5 lg:p-7">
+    <div className="h-full space-y-4 overflow-y-auto p-3 sm:space-y-6 sm:p-5 lg:p-7">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>

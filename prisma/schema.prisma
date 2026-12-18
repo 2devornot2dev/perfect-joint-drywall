@@ -149,6 +149,7 @@ model Job {
   client      Client    @relation(fields: [clientId], references: [id])
 
   assignments JobAssignment[]
+  quotes      Quote[]
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -166,4 +167,48 @@ model JobAssignment {
   createdAt    DateTime   @default(now())
 
   @@unique([jobId, contractorId])
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+model Quote {
+  id          String      @id @default(cuid())
+
+  // Auto-incrementing human-friendly number. Format in the UI, e.g. `Q-${number}`
+  number      Int         @unique @default(autoincrement())
+  version     Int
+
+  status      QuoteStatus @default(DRAFT)
+
+  title       String
+  notes       String?     // shown to the client
+  terms       String?     // payment terms, warranty, exclusions, etc.
+
+  // Array of line items, validated with zod (see quote-schema.ts)
+  lineItems   Json
+
+  // Computed server-side from lineItems and stored so you can sort/filter/sum in SQL
+  subtotal    Decimal     @db.Decimal(10, 2)
+  taxRate     Decimal?     @default(0.13) @db.Decimal(5, 4) // Ontario HST 13%
+  taxAmount   Decimal?     @db.Decimal(10, 2)
+  total       Decimal     @db.Decimal(10, 2)
+
+  validUntil  DateTime?
+  sentAt      DateTime?
+  respondedAt DateTime?   // accepted or declined
+
+  jobId       String
+  job         Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([jobId])
+  @@index([status])
 }
