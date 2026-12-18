@@ -16,6 +16,22 @@ const JOB_STATUSES = [
 
 export type JobStatusValue = (typeof JOB_STATUSES)[number];
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const optionalDateStr = z.preprocess(
+  (v) => {
+    if (typeof v !== "string") return "";
+    const trimmed = v.trim();
+    return trimmed.toUpperCase() === "TBD" ? "" : trimmed;
+  },
+  z.string().refine((v) => {
+    if (!v) return true;
+    if (!DATE_RE.test(v)) return false;
+    const d = new Date(`${v}T12:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(v);
+  }, "Enter a valid date"),
+);
+
 export async function getAllJobs() {
   const rows = await prisma.job.findMany({
     include: {
@@ -89,27 +105,35 @@ export async function getJobFormOptions() {
 
 export type JobFormOptions = Awaited<ReturnType<typeof getJobFormOptions>>;
 
-const createJobSchema = z.object({
-  title: z.string().trim().min(1, "Job title is required").max(160),
-  clientId: z.string().trim().min(1, "Select a client"),
-  status: z.enum(JOB_STATUSES).default("LEAD"),
-  address: z.string().trim().max(200).optional(),
-  city: z.string().trim().max(100).optional(),
-  province: z.string().trim().max(50).optional(),
-  postalCode: z.string().trim().max(20).optional(),
-  startDate: z.string().trim().optional(),
-  endDate: z.string().trim().optional(),
-  quotedPrice: z
-    .string()
-    .trim()
-    .optional()
-    .refine(
-      (v) => !v || (/^\d+(\.\d{1,2})?$/.test(v) && Number(v) <= 10_000_000),
-      "Enter a valid amount",
-    ),
-  description: z.string().trim().max(4000).optional(),
-  contractorIds: z.array(z.string()).default([]),
-});
+const createJobSchema = z
+  .object({
+    title: z.string().trim().min(1, "Job title is required").max(160),
+    clientId: z.string().trim().min(1, "Select a client"),
+    status: z.enum(JOB_STATUSES).default("LEAD"),
+    address: z.string().trim().max(200).optional(),
+    city: z.string().trim().max(100).optional(),
+    province: z.string().trim().max(50).optional(),
+    postalCode: z.string().trim().max(20).optional(),
+    startDate: optionalDateStr,
+    endDate: optionalDateStr,
+    quotedPrice: z
+      .string()
+      .trim()
+      .optional()
+      .refine(
+        (v) => !v || (/^\d+(\.\d{1,2})?$/.test(v) && Number(v) <= 10_000_000),
+        "Enter a valid amount",
+      ),
+    description: z.string().trim().max(4000).optional(),
+    contractorIds: z.array(z.string()).default([]),
+  })
+  .refine(
+    (d) => !d.startDate || !d.endDate || d.endDate >= d.startDate,
+    {
+      message: "End date must be on or after start date",
+      path: ["endDate"],
+    },
+  );
 
 export type CreateJobResult =
   | { status: "ok"; id: string }
@@ -123,7 +147,7 @@ export async function createJob(formData: FormData): Promise<CreateJobResult> {
   const raw = {
     title: String(formData.get("title") ?? ""),
     clientId: String(formData.get("clientId") ?? ""),
-    status: String(formData.get("status") ?? "LEAD"),
+    status: String(formData.get("status") || "LEAD"),
     address: String(formData.get("address") ?? ""),
     city: String(formData.get("city") ?? ""),
     province: String(formData.get("province") ?? ""),
@@ -132,9 +156,13 @@ export async function createJob(formData: FormData): Promise<CreateJobResult> {
     endDate: String(formData.get("endDate") ?? ""),
     quotedPrice: String(formData.get("quotedPrice") ?? ""),
     description: String(formData.get("description") ?? ""),
-    contractorIds: formData
-      .getAll("contractorIds")
-      .filter((v): v is string => typeof v === "string" && v.length > 0),
+    contractorIds: [
+      ...new Set(
+        formData
+          .getAll("contractorIds")
+          .filter((v): v is string => typeof v === "string" && v.length > 0),
+      ),
+    ],
   };
 
   const parsed = createJobSchema.safeParse(raw);
@@ -164,8 +192,8 @@ export async function createJob(formData: FormData): Promise<CreateJobResult> {
         city: hasAddress ? (d.city ?? "") : "",
         province: hasAddress ? (d.province || "ON") : "",
         postalCode: d.postalCode ? d.postalCode.toUpperCase() : null,
-        startDate: d.startDate ? new Date(`${d.startDate}T00:00:00`) : null,
-        endDate: d.endDate ? new Date(`${d.endDate}T00:00:00`) : null,
+        startDate: d.startDate ? new Date(`${d.startDate}T12:00:00Z`) : null,
+        endDate: d.endDate ? new Date(`${d.endDate}T12:00:00Z`) : null,
         quotedPrice: d.quotedPrice ? Number(d.quotedPrice) : null,
         description: d.description || null,
         assignments:
