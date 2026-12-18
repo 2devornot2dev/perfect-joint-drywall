@@ -40,6 +40,7 @@ export function CreateContractorDialog({
 }: CreateContractorDialogProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [trade, setTrade] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<
     Record<string, string[] | undefined>
@@ -47,6 +48,7 @@ export function CreateContractorDialog({
 
   const resetForm = () => {
     formRef.current?.reset();
+    setTrade("");
     setError(null);
     setFieldErrors({});
   };
@@ -80,54 +82,132 @@ export function CreateContractorDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 max-sm:top-auto max-sm:right-0 max-sm:bottom-0 max-sm:left-0 max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-t-2xl max-sm:rounded-b-none sm:max-h-[85dvh] sm:max-w-lg">
+        <DialogHeader className="shrink-0 border-b px-4 pt-5 pb-3 text-left sm:px-6">
           <DialogTitle>New contractor</DialogTitle>
           <DialogDescription>
             Add a crew member or subcontractor so you can assign them to jobs.
           </DialogDescription>
         </DialogHeader>
 
-        <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-destructive/10 p-2.5 text-sm text-destructive"
-            >
-              {error}
-            </p>
-          )}
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:space-y-4 sm:px-6">
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg bg-destructive/10 p-2.5 text-sm text-destructive"
+              >
+                {error}
+              </p>
+            )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="contractor-name">Name *</Label>
-              <Input id="contractor-name" name="name" required />
-              {fieldErrors.name?.[0] && (
-                <p className="text-xs text-destructive">{fieldErrors.name[0]}</p>
-              )}
+            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="contractor-name">Name *</Label>
+                <Input
+                  id="contractor-name"
+                  name="name"
+                  required
+                  autoComplete="name"
+                  autoCapitalize="words"
+                  enterKeyHint="next"
+                  className="h-11 text-base sm:h-9 sm:text-sm"
+                />
+                {fieldErrors.name?.[0] && (
+                  <p className="text-xs text-destructive">
+                    {fieldErrors.name[0]}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="contractor-company">Company</Label>
+                <Input
+                  id="contractor-company"
+                  name="company"
+                  autoComplete="organization"
+                  enterKeyHint="next"
+                  className="h-11 text-base sm:h-9 sm:text-sm"
+                />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="contractor-company">Company</Label>
-              <Input id="contractor-company" name="company" />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="contractor-trade">Trade</Label>
               <Input
                 id="contractor-trade"
                 name="trade"
-                list="trade-suggestions"
+                value={trade}
+                onChange={(e) => setTrade(e.target.value)}
+                autoComplete="off"
+                autoCapitalize="words"
+                enterKeyHint="next"
                 placeholder="e.g. Taping & Mudding"
+                className="h-11 text-base sm:h-9 sm:text-sm"
               />
-              <datalist id="trade-suggestions">
-                {TRADE_SUGGESTIONS.map((t) => (
-                  <option key={t} value={t} />
-                ))}
-              </datalist>
+              {/* Horizontally scrollable on mobile, wraps cleanly on desktop */}
+              <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pt-1 pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+                {TRADE_SUGGESTIONS.map((t) => {
+                  const active = trade === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setTrade(active ? "" : t)}
+                      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-muted/50 text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="space-y-1.5">
+
+            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="contractor-phone">Phone</Label>
+                <Input
+                  id="contractor-phone"
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="(416) 555-1234"
+                  enterKeyHint="next"
+                  className="h-11 text-base sm:h-9 sm:text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="contractor-email">Email</Label>
+                <Input
+                  id="contractor-email"
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="next"
+                  className="h-11 text-base sm:h-9 sm:text-sm"
+                />
+                {fieldErrors.email?.[0] && (
+                  <p className="text-xs text-destructive">
+                    {fieldErrors.email[0]}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1.5 sm:max-w-[calc(50%-0.5rem)]">
               <Label htmlFor="contractor-rate">Hourly rate ($/hr)</Label>
               <Input
                 id="contractor-rate"
@@ -137,6 +217,8 @@ export function CreateContractorDialog({
                 step="0.01"
                 min="0"
                 placeholder="45.00"
+                enterKeyHint="next"
+                className="h-11 text-base sm:h-9 sm:text-sm"
               />
               {fieldErrors.hourlyRate?.[0] && (
                 <p className="text-xs text-destructive">
@@ -144,49 +226,34 @@ export function CreateContractorDialog({
                 </p>
               )}
             </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="contractor-phone">Phone</Label>
-              <Input
-                id="contractor-phone"
-                name="phone"
-                type="tel"
-                placeholder="(416) 555-1234"
+              <Label htmlFor="contractor-notes">Notes</Label>
+              <Textarea
+                id="contractor-notes"
+                name="notes"
+                rows={3}
+                placeholder="WSIB, tools, availability, reliability notes…"
+                className="text-base sm:text-sm"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="contractor-email">Email</Label>
-              <Input id="contractor-email" name="email" type="email" />
-              {fieldErrors.email?.[0] && (
-                <p className="text-xs text-destructive">
-                  {fieldErrors.email[0]}
-                </p>
-              )}
-            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="contractor-notes">Notes</Label>
-            <Textarea
-              id="contractor-notes"
-              name="notes"
-              rows={3}
-              placeholder="WSIB, tools, availability, reliability notes…"
-            />
-          </div>
-
-          <DialogFooter className="gap-2 pt-2">
+          <DialogFooter className="shrink-0 flex-row gap-2 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-end sm:px-6 sm:pb-4">
             <Button
               type="button"
               variant="outline"
               onClick={() => handleOpenChange(false)}
               disabled={submitting}
+              className="h-11 flex-1 sm:h-9 sm:flex-none"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={submitting}>
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="h-11 flex-1 sm:h-9 sm:flex-none"
+            >
               {submitting ? (
                 <>
                   <Loader2 className="mr-2 size-4 animate-spin" />
