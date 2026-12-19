@@ -95,7 +95,8 @@ model Client {
 
   notes String?
 
-  jobs Job[]
+  jobs         Job[]
+  billyThreads BillyThread[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -152,14 +153,15 @@ model Job {
   clientId String
   client   Client @relation(fields: [clientId], references: [id])
 
-  assignments JobAssignment[]
-  scopes      JobScope[]
-  photos      JobPhoto[]
-  quotes      Quote[]
+  assignments  JobAssignment[]
+  scopes       JobScope[]
+  photos       JobPhoto[]
+  quotes       Quote[]
+  billyThreads BillyThread[]
+  billyTasks   BillyTask[]
 
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  billyTasks BillyTask[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model JobAssignment {
@@ -274,8 +276,6 @@ model Quote {
   @@index([status])
 }
 
-// Add to prisma/schema.prisma when ready to build Billy v2
-
 enum BillyChannel {
   WEB
   TELEGRAM
@@ -327,22 +327,33 @@ model BillyConfig {
 /// Persistent conversation thread (shared across Web & Telegram)
 model BillyThread {
   id             String       @id @default(cuid())
+  title          String       @default("New chat")
   channel        BillyChannel @default(WEB)
   externalChatId String? // Telegram chat_id when channel = TELEGRAM
 
   userId String?
   user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  clientId String?
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  jobId String?
+  job   Job?    @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
   // In-progress wizard state (so multi-step flows survive refreshes / Telegram turns)
   activeFlowJson Json?
 
-  messages BillyMessage[]
-  tasks    BillyTask[]
+  lastMessageAt DateTime       @default(now())
+  messages      BillyMessage[]
+  tasks         BillyTask[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([lastMessageAt])
   @@index([userId])
+  @@index([clientId])
+  @@index([jobId])
   @@index([channel, externalChatId])
 }
 
