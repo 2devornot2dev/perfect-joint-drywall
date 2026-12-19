@@ -2,17 +2,20 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
-  Users,
-  HardHat,
   BriefcaseBusiness,
-  LayoutDashboard,
-  Settings,
-  Menu,
-  X,
   CircuitBoard,
+  HardHat,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  Menu,
+  Users,
+  X,
 } from "lucide-react";
+
+import { authClient } from "@/lib/auth/auth-client";
 
 const navigation = [
   {
@@ -38,10 +41,24 @@ const navigation = [
   {
     label: "Billy AI",
     href: "/admin/billy",
-    icon: CircuitBoard
-
-  }
+    icon: CircuitBoard,
+  },
 ];
+
+function getInitials(name?: string | null) {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function formatRole(role?: string) {
+  if (role === "ADMIN") return "Administrator";
+  if (role === "CONTRACTOR") return "Contractor";
+  if (role === "CLIENT") return "Client";
+  return null;
+}
 
 /**
  * Shared sidebar content, used by both the fixed desktop sidebar
@@ -49,6 +66,34 @@ const navigation = [
  */
 function SidebarContent({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const user = session?.user;
+  const roleLabel = formatRole(
+    (user as { role?: string } | undefined)?.role,
+  );
+  const displayName = user?.name?.trim() || user?.email || "Account";
+  const subtitle = roleLabel || user?.email || "";
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          onClose?.();
+          router.push("/login"); // swap if your sign-in route differs (e.g. /sign-in)
+          router.refresh();
+        },
+        onError: () => {
+          setSigningOut(false);
+        },
+      },
+    });
+  };
 
   return (
     <div className="flex h-full flex-col px-4 py-5">
@@ -100,26 +145,45 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
         })}
       </nav>
 
-      {/* Bottom User Card */}
+      {/* Bottom User Card (Better Auth) */}
       <div className="pt-4">
-        <div className="group flex items-center gap-3 rounded-sm bg-slate-200/50 p-2 transition-colors hover:bg-slate-200">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-            JD
-          </div>
+        <div className="space-y-2 rounded-xl bg-white/95 p-2.5 shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+              {isPending ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                getInitials(user?.name || user?.email)
+              )}
+            </div>
 
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">John Doe</p>
-            <p className="truncate text-xs text-muted-foreground">
-              Administrator
-            </p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-slate-900">
+                {isPending ? "Loading…" : displayName}
+              </p>
+              {!isPending && subtitle && (
+                <p className="truncate text-xs text-slate-500">{subtitle}</p>
+              )}
+            </div>
           </div>
 
           <button
             type="button"
-            className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label="Settings"
+            onClick={handleSignOut}
+            disabled={signingOut || isPending}
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
           >
-            <Settings className="size-4 transition-transform duration-300 ease-in-out group-hover:rotate-90" />
+            {signingOut ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin" />
+                Signing out…
+              </>
+            ) : (
+              <>
+                <LogOut className="size-3.5" />
+                Sign out
+              </>
+            )}
           </button>
         </div>
       </div>

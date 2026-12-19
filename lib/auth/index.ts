@@ -42,4 +42,3 @@ export type Session = typeof auth.$Infer.Session;
 export type AuthUser = Session["user"];
 
 export * from "./auth-guard"
-export * from "./auth-client"
