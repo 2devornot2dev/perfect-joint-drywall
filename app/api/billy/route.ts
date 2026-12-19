@@ -127,6 +127,7 @@ Rules:
   const baseUrl = (process.env.DEPLOY_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, "");
   const model = process.env.DEPLOY_MODEL?.trim() || DEFAULT_MODEL;
 
+
   try {
     const res = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
@@ -142,6 +143,7 @@ Rules:
           { role: "system", content: systemPrompt },
           { role: "user", content: parsedReq.data.message },
         ],
+        reasoning_effort: process.env.DEPLOY_REASONING_EFFORT?.trim() || "low",
       }),
     });
 

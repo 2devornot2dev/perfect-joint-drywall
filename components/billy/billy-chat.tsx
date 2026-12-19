@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUp,
   Bot,
   Check,
   ExternalLink,
@@ -11,7 +12,6 @@ import {
   Loader2,
   RotateCcw,
   Search,
-  Send,
   Sparkles,
   UserPlus,
   Wrench,
@@ -26,7 +26,6 @@ import {
 } from "@/lib/actions/billy-actions";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 const COMMANDS = [
   { cmd: "/newjob", label: "New job", desc: "Guided job + scope creator", icon: Wrench },
@@ -543,59 +542,61 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
   };
 
   return (
-    <main className="flex h-[calc(100dvh-4rem)] flex-col bg-slate-100 p-2.5 sm:p-4">
-      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 border-t-4 border-t-primary bg-white shadow-sm">
-        {/* Header */}
-        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
-              <Bot className="size-5" />
+    <main className="flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col overflow-hidden bg-white md:h-[calc(100dvh-1rem)] md:rounded-xl">
+      {/* Flush minimal header (no top bar, no border) */}
+      <header className="shrink-0 px-4 pt-3 pb-2 sm:px-6">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Bot className="size-4" />
             </span>
-            <div>
-              <h1 className="text-sm font-bold text-slate-900 sm:text-base">
-                Billy AI
-              </h1>
-              <p className="text-[11px] font-medium text-emerald-700">
-                Online · slash commands + AI ready
-              </p>
-            </div>
+            <h1 className="text-sm font-semibold text-slate-900">Billy AI</h1>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+              <span className="size-1.5 rounded-full bg-emerald-500" />
+              Online
+            </span>
           </div>
 
-          <Button
+          <button
             type="button"
-            variant="outline"
             onClick={resetChat}
-            className="h-8 gap-1.5 border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
             <RotateCcw className="size-3.5" />
-            <span className="hidden sm:inline">Reset</span>
-          </Button>
-        </header>
+            <span className="hidden sm:inline">New chat</span>
+          </button>
+        </div>
+      </header>
 
-        {/* Message stream */}
-        <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain bg-slate-100/70 px-3 py-4 sm:px-5">
+      {/* ONLY this section scrolls */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-6">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-4">
           {messages.map((m) => (
             <div
               key={m.id}
               className={cn(
-                "flex flex-col gap-1",
+                "flex flex-col gap-1.5",
                 m.role === "user" ? "items-end" : "items-start",
               )}
             >
-              <div
-                className={cn(
-                  "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap shadow-xs sm:max-w-[78%]",
-                  m.role === "user"
-                    ? "rounded-br-sm bg-primary text-primary-foreground"
-                    : "rounded-bl-sm border border-slate-200 bg-white text-slate-900",
-                )}
-              >
-                {m.text}
-              </div>
+              {m.role === "user" ? (
+                <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap text-primary-foreground sm:max-w-[75%]">
+                  {m.text}
+                </div>
+              ) : (
+                <div className="flex max-w-[92%] items-start gap-2.5 sm:max-w-[82%]">
+                  <span className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-primary">
+                    <Bot className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1 pt-0.5 text-[15px] leading-relaxed whitespace-pre-wrap text-slate-900 sm:text-sm">
+                    {m.text}
+                  </div>
+                </div>
+              )}
 
               {/* Result cards */}
               {m.card?.kind === "job_created" && (
-                <div className="w-full max-w-[88%] rounded-xl border border-primary/30 bg-white p-3.5 shadow-sm sm:max-w-[78%]">
+                <div className="ml-9 w-[calc(100%-2.25rem)] max-w-md rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
                   <p className="text-[11px] font-semibold tracking-wide text-primary uppercase">
                     Job created
                   </p>
@@ -607,10 +608,10 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                     {m.card.scopeCount > 0 && ` · ${m.card.scopeCount} scope steps`}
                     {m.card.crewCount > 0 && ` · ${m.card.crewCount} crew`}
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="mt-3 flex gap-2">
                     <Link
                       href={m.card.url}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90"
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 sm:flex-none"
                     >
                       Open job
                       <ExternalLink className="size-3.5" />
@@ -619,7 +620,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                       type="button"
                       variant="outline"
                       onClick={() => startNewJob()}
-                      className="h-9 border-slate-300 bg-white text-xs font-medium text-slate-800 hover:bg-slate-50"
+                      className="h-9 flex-1 rounded-xl border-slate-300 bg-white text-xs font-medium text-slate-800 hover:bg-slate-50 sm:flex-none"
                     >
                       + Another job
                     </Button>
@@ -628,17 +629,17 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
               )}
 
               {m.card?.kind === "client_created" && (
-                <div className="w-full max-w-[88%] rounded-xl border border-primary/30 bg-white p-3.5 shadow-sm sm:max-w-[78%]">
+                <div className="ml-9 w-[calc(100%-2.25rem)] max-w-md rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
                   <p className="text-[11px] font-semibold tracking-wide text-primary uppercase">
                     Client added
                   </p>
                   <p className="mt-1 text-sm font-bold text-slate-900">
                     {m.card.name}
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="mt-3">
                     <Link
                       href={m.card.url}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                     >
                       Open client
                       <ExternalLink className="size-3.5" />
@@ -648,18 +649,18 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
               )}
 
               {m.card?.kind === "job_list" && (
-                <div className="w-full max-w-[88%] divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:max-w-[78%]">
+                <div className="ml-9 w-[calc(100%-2.25rem)] max-w-md divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
                   {m.card.items.map((j) => (
                     <Link
                       key={j.id}
                       href={j.url}
-                      className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-slate-50"
+                      className="flex min-h-12 items-center justify-between gap-2 px-4 py-2.5 text-left transition-colors hover:bg-slate-50"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-xs font-semibold text-slate-900">
                           {j.title}
                         </p>
-                        <p className="truncate text-[11px] text-slate-600">
+                        <p className="truncate text-[11px] text-slate-500">
                           {j.clientLabel} · {j.status.replace("_", " ")}
                         </p>
                       </div>
@@ -669,15 +670,20 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                 </div>
               )}
 
-              <span className="px-1 text-[10px] font-medium text-slate-500">
+              <span
+                className={cn(
+                  "text-[10px] text-slate-400",
+                  m.role === "billy" ? "ml-9" : "pr-1",
+                )}
+              >
                 {m.time}
               </span>
             </div>
           ))}
 
-          {/* Interactive inline controls for active flow */}
+          {/* Interactive inline controls for /newjob */}
           {flow?.type === "newjob" && !busy && (
-            <div className="max-w-[94%] rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:max-w-[85%]">
+            <div className="ml-9 w-[calc(100%-2.25rem)] max-w-lg rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
               {flow.step === "client" && (
                 <div className="flex flex-wrap gap-1.5">
                   {clients.map((c) => (
@@ -692,7 +698,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                         setFlow({ type: "newjob", step: nextStep, draft: next });
                         pushBilly(promptForJobStep(nextStep));
                       }}
-                      className="min-h-9 rounded-full border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:border-primary hover:bg-primary/5 hover:text-primary"
+                      className="min-h-9 rounded-full border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:border-primary hover:bg-primary/5 hover:text-primary"
                     >
                       {c.company?.trim() || c.name}
                     </button>
@@ -707,7 +713,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                       key={t}
                       type="button"
                       onClick={() => handleSend(t)}
-                      className="min-h-9 rounded-full border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:border-primary hover:bg-primary/5 hover:text-primary"
+                      className="min-h-9 rounded-full border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:border-primary hover:bg-primary/5 hover:text-primary"
                     >
                       {t}
                     </button>
@@ -729,7 +735,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                       key={p}
                       type="button"
                       onClick={() => handleSend(p)}
-                      className="min-h-9 rounded-full border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:border-primary hover:bg-primary/5 hover:text-primary"
+                      className="min-h-9 rounded-full border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:border-primary hover:bg-primary/5 hover:text-primary"
                     >
                       ${Number(p).toLocaleString()}
                     </button>
@@ -757,7 +763,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                         setFlow({ type: "newjob", step: "scope", draft: next });
                         pushBilly(promptForJobStep("scope"));
                       }}
-                      className="min-h-9 rounded-full border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:border-primary hover:bg-primary/5 hover:text-primary"
+                      className="min-h-9 rounded-full border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:border-primary hover:bg-primary/5 hover:text-primary"
                     >
                       {d.label}
                     </button>
@@ -781,7 +787,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                             },
                           })
                         }
-                        className="rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+                        className="min-h-8 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
                       >
                         + {b.label}
                       </button>
@@ -804,7 +810,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                             });
                           }}
                           className={cn(
-                            "min-h-8 rounded-full border px-3 text-xs font-semibold transition-colors",
+                            "min-h-9 rounded-full border px-3 text-xs font-medium transition-colors sm:min-h-8",
                             active
                               ? "border-primary bg-primary text-primary-foreground"
                               : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100",
@@ -815,7 +821,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                       );
                     })}
                   </div>
-                  <div className="flex justify-end gap-2 border-t border-slate-200 pt-2.5">
+                  <div className="flex justify-end pt-1">
                     <Button
                       type="button"
                       onClick={() => {
@@ -829,7 +835,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                         setFlow({ ...flow, step: nextStep });
                         pushBilly(promptForJobStep(nextStep));
                       }}
-                      className="h-9 text-xs font-semibold"
+                      className="h-9 rounded-xl text-xs font-semibold"
                     >
                       {flow.draft.scopes.length > 0
                         ? `Continue (${flow.draft.scopes.length})`
@@ -859,7 +865,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                             });
                           }}
                           className={cn(
-                            "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold",
+                            "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium",
                             active
                               ? "border-primary bg-primary text-primary-foreground"
                               : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100",
@@ -871,7 +877,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                       );
                     })}
                   </div>
-                  <div className="flex justify-end gap-2 border-t border-slate-200 pt-2.5">
+                  <div className="flex justify-end pt-1">
                     <Button
                       type="button"
                       onClick={() => {
@@ -885,7 +891,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                         setFlow({ ...flow, step: "confirm" });
                         pushBilly(promptForJobStep("confirm"));
                       }}
-                      className="h-9 text-xs font-semibold"
+                      className="h-9 rounded-xl text-xs font-semibold"
                     >
                       {flow.draft.contractorIds.length > 0 ? "Continue" : "Skip"}
                     </Button>
@@ -941,7 +947,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                       </div>
                     )}
                   </dl>
-                  <div className="flex gap-2 border-t border-slate-200 pt-2.5">
+                  <div className="flex gap-2 pt-1">
                     <Button
                       type="button"
                       variant="outline"
@@ -949,7 +955,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                         setFlow(null);
                         pushBilly("Cancelled — nothing was saved.");
                       }}
-                      className="h-10 flex-1 border-slate-300 bg-white text-xs font-semibold text-slate-900 sm:h-9"
+                      className="h-9 flex-1 rounded-xl border-slate-300 bg-white text-xs font-semibold text-slate-900"
                     >
                       <X className="size-3.5" />
                       Cancel
@@ -957,7 +963,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                     <Button
                       type="button"
                       onClick={() => confirmCreateJob(flow.draft)}
-                      className="h-10 flex-1 text-xs font-semibold sm:h-9"
+                      className="h-9 flex-1 rounded-xl text-xs font-semibold"
                     >
                       <Check className="size-3.5" />
                       Create job
@@ -968,13 +974,14 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
             </div>
           )}
 
-          {flow?.type === "newclient" && !busy && (
-            <div className="max-w-[94%] rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:max-w-[85%]">
+          {/* Interactive inline controls for /newclient */}
+          {flow?.type === "newclient" && flow.step !== "name" && !busy && (
+            <div className="ml-9 w-[calc(100%-2.25rem)] max-w-md rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
               {(flow.step === "phone" || flow.step === "email") && (
                 <button
                   type="button"
                   onClick={() => handleSend("skip")}
-                  className="min-h-9 rounded-full border border-slate-300 bg-slate-50 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  className="min-h-9 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                 >
                   Skip
                 </button>
@@ -1001,7 +1008,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                       </dd>
                     </div>
                   </dl>
-                  <div className="flex gap-2 border-t border-slate-200 pt-2.5">
+                  <div className="flex gap-2 pt-1">
                     <Button
                       type="button"
                       variant="outline"
@@ -1009,14 +1016,14 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                         setFlow(null);
                         pushBilly("Cancelled.");
                       }}
-                      className="h-10 flex-1 border-slate-300 bg-white text-xs font-semibold text-slate-900 sm:h-9"
+                      className="h-9 flex-1 rounded-xl border-slate-300 bg-white text-xs font-semibold text-slate-900"
                     >
                       Cancel
                     </Button>
                     <Button
                       type="button"
                       onClick={() => confirmCreateClient(flow.draft)}
-                      className="h-10 flex-1 text-xs font-semibold sm:h-9"
+                      className="h-9 flex-1 rounded-xl text-xs font-semibold"
                     >
                       <Check className="size-3.5" />
                       Create client
@@ -1028,7 +1035,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
           )}
 
           {busy && (
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <div className="ml-9 flex items-center gap-2 text-xs font-medium text-slate-500">
               <Loader2 className="size-3.5 animate-spin text-primary" />
               Billy is thinking…
             </div>
@@ -1036,12 +1043,14 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
 
           <div ref={endRef} />
         </div>
+      </div>
 
-        {/* Composer */}
-        <div className="shrink-0 border-t border-slate-200 bg-white p-2.5 sm:p-3">
+      {/* Floating pill composer (no border-t divider) */}
+      <div className="shrink-0 bg-white px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-5">
+        <div className="mx-auto w-full max-w-3xl">
           {/* Slash autocomplete menu */}
           {slashSuggestions.length > 0 && (
-            <div className="mb-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="mb-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/5">
               {slashSuggestions.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -1049,9 +1058,9 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                     key={item.cmd}
                     type="button"
                     onClick={() => handleSend(item.cmd)}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs hover:bg-slate-50"
+                    className="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs hover:bg-slate-50 sm:min-h-0"
                   >
-                    <span className="inline-flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                       <Icon className="size-3.5" />
                     </span>
                     <span className="font-mono font-semibold text-slate-900">
@@ -1064,7 +1073,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
             </div>
           )}
 
-          {/* Always-handy Telegram shortcut pills */}
+          {/* Shortcut pills */}
           {!input.startsWith("/") && (
             <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {COMMANDS.map((item) => {
@@ -1075,7 +1084,7 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
                     type="button"
                     disabled={busy}
                     onClick={() => handleSend(item.cmd)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-primary hover:bg-primary/5 hover:text-primary disabled:opacity-50"
+                    className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full bg-slate-100 px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-primary/10 hover:text-primary disabled:opacity-50"
                   >
                     <Icon className="size-3 text-primary" />
                     {item.cmd}
@@ -1090,23 +1099,24 @@ export function BillyChat({ initialData }: { initialData: BillyBootstrap }) {
               e.preventDefault();
               handleSend();
             }}
-            className="flex gap-2"
+            className="flex items-center gap-2 rounded-2xl border border-slate-300 bg-white p-1.5 pl-4 shadow-sm transition-all focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15"
           >
-            <Input
+            <input
               ref={inputRef}
               value={input}
               disabled={busy}
               onChange={(e) => setInput(e.target.value)}
-              placeholder='Type / for shortcuts or "basement drywall for Bob, 4500…"'
-              className="h-11 flex-1 border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 focus-visible:border-primary focus-visible:ring-primary/25 sm:h-10 sm:text-sm"
+              placeholder='Message Billy or type /…'
+              className="h-9 min-w-0 flex-1 bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400 disabled:opacity-50 sm:text-sm"
             />
-            <Button
+            <button
               type="submit"
               disabled={busy || !input.trim()}
-              className="h-11 shrink-0 px-3.5 sm:h-10"
+              aria-label="Send message"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:bg-slate-200 disabled:text-slate-400"
             >
-              <Send className="size-4" />
-            </Button>
+              <ArrowUp className="size-4" />
+            </button>
           </form>
         </div>
       </div>

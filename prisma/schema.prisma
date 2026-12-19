@@ -19,19 +19,20 @@ enum UserRole {
 }
 
 model User {
-  id             String     @id
-  name           String
-  email          String     @unique
-  emailVerified  Boolean    @default(false)
-  image          String?
-  role           UserRole   @default(CLIENT)
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          UserRole @default(CLIENT)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   sessions       Session[]
   accounts       Account[]
   contractor     Contractor?
   uploadedPhotos JobPhoto[]
+  billyThreads   BillyThread[]
 }
 
 model Session {
@@ -44,7 +45,7 @@ model Session {
   userAgent String?
   userId    String
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -64,7 +65,7 @@ model Account {
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -81,10 +82,10 @@ model Verification {
 }
 
 model Client {
-  id         String   @id @default(cuid())
-  name       String
-  email      String?
-  phone      String?
+  id    String  @id @default(cuid())
+  name  String
+  email String?
+  phone String?
 
   company    String?
   address    String?
@@ -92,33 +93,33 @@ model Client {
   province   String?
   postalCode String?
 
-  notes      String?
+  notes String?
 
-  jobs       Job[]
+  jobs Job[]
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Contractor {
-  id          String   @id @default(cuid())
-  name        String
-  email       String?
-  phone       String?
+  id    String  @id @default(cuid())
+  name  String
+  email String?
+  phone String?
 
-  company     String?
-  trade       String?
-  hourlyRate  Decimal? @db.Decimal(10, 2)
+  company    String?
+  trade      String?
+  hourlyRate Decimal? @db.Decimal(10, 2)
 
-  notes       String?
+  notes String?
 
-  userId      String?  @unique
-  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   assignments JobAssignment[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum JobStatus {
@@ -131,45 +132,46 @@ enum JobStatus {
 }
 
 model Job {
-  id          String    @id @default(cuid())
+  id          String  @id @default(cuid())
   title       String
   description String?
 
-  status      JobStatus @default(LEAD)
+  status JobStatus @default(LEAD)
 
-  address     String
-  city        String
-  province    String
-  postalCode  String?
+  address    String
+  city       String
+  province   String
+  postalCode String?
 
-  startDate   DateTime?
-  endDate     DateTime?
+  startDate DateTime?
+  endDate   DateTime?
 
-  quotedPrice Decimal?  @db.Decimal(10, 2)
-  finalPrice  Decimal?  @db.Decimal(10, 2)
+  quotedPrice Decimal? @db.Decimal(10, 2)
+  finalPrice  Decimal? @db.Decimal(10, 2)
 
-  clientId    String
-  client      Client    @relation(fields: [clientId], references: [id])
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id])
 
   assignments JobAssignment[]
   scopes      JobScope[]
   photos      JobPhoto[]
   quotes      Quote[]
 
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  billyTasks BillyTask[]
 }
 
 model JobAssignment {
-  id           String     @id @default(cuid())
+  id String @id @default(cuid())
 
   jobId        String
   contractorId String
 
-  job          Job        @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  contractor   Contractor @relation(fields: [contractorId], references: [id])
+  job        Job        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  contractor Contractor @relation(fields: [contractorId], references: [id])
 
-  createdAt    DateTime   @default(now())
+  createdAt DateTime @default(now())
 
   @@unique([jobId, contractorId])
 }
@@ -181,10 +183,10 @@ enum JobScopeStatus {
 }
 
 model JobScope {
-  id          String         @id @default(cuid())
+  id String @id @default(cuid())
 
-  jobId       String
-  job         Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId String
+  job   Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   name        String
   status      JobScopeStatus @default(TODO)
@@ -192,8 +194,8 @@ model JobScope {
   notes       String?
   completedAt DateTime?
 
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([jobId])
 }
@@ -206,23 +208,23 @@ enum PhotoStage {
 }
 
 model JobPhoto {
-  id           String     @id @default(cuid())
+  id String @id @default(cuid())
 
-  jobId        String
-  job          Job        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId String
+  job   Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
-  key          String     @unique
-  mimeType     String
-  sizeBytes    Int
+  key       String @unique
+  mimeType  String
+  sizeBytes Int
 
-  stage        PhotoStage @default(PROGRESS)
-  caption      String?
-  isPortfolio  Boolean    @default(false)
+  stage       PhotoStage @default(PROGRESS)
+  caption     String?
+  isPortfolio Boolean    @default(false)
 
   uploadedById String?
-  uploadedBy   User?      @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedBy   User?   @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
 
-  createdAt    DateTime   @default(now())
+  createdAt DateTime @default(now())
 
   @@index([jobId, stage])
   @@index([uploadedById])
@@ -237,37 +239,150 @@ enum QuoteStatus {
 }
 
 model Quote {
-  id          String      @id @default(cuid())
+  id String @id @default(cuid())
 
   // Auto-incrementing human-friendly number. Format in the UI, e.g. `Q-${number}`
-  number      Int         @unique @default(autoincrement())
-  version     Int
+  number  Int @unique @default(autoincrement())
+  version Int
 
-  status      QuoteStatus @default(DRAFT)
+  status QuoteStatus @default(DRAFT)
 
-  title       String
-  notes       String?     // shown to the client
-  terms       String?     // payment terms, warranty, exclusions, etc.
+  title String
+  notes String? // shown to the client
+  terms String? // payment terms, warranty, exclusions, etc.
 
   // Array of line items, validated with zod (see quote-schema.ts)
-  lineItems   Json
+  lineItems Json
 
   // Computed server-side from lineItems and stored so you can sort/filter/sum in SQL
-  subtotal    Decimal     @db.Decimal(10, 2)
-  taxRate     Decimal?    @default(0.13) @db.Decimal(5, 4) // Ontario HST 13%
-  taxAmount   Decimal?    @db.Decimal(10, 2)
-  total       Decimal     @db.Decimal(10, 2)
+  subtotal  Decimal  @db.Decimal(10, 2)
+  taxRate   Decimal? @default(0.13) @db.Decimal(5, 4) // Ontario HST 13%
+  taxAmount Decimal? @db.Decimal(10, 2)
+  total     Decimal  @db.Decimal(10, 2)
 
   validUntil  DateTime?
   sentAt      DateTime?
-  respondedAt DateTime?   // accepted or declined
+  respondedAt DateTime? // accepted or declined
 
-  jobId       String
-  job         Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId String
+  job   Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([jobId])
   @@index([status])
+}
+
+// Add to prisma/schema.prisma when ready to build Billy v2
+
+enum BillyChannel {
+  WEB
+  TELEGRAM
+}
+
+enum BillyRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum BillyTaskType {
+  GENERATE_QUOTE
+  EXPORT_PDF
+  SUMMARIZE_JOB
+}
+
+enum BillyTaskStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+/// Editable Billy AI & quote-default settings (1 row per workspace/org)
+model BillyConfig {
+  id      String  @id @default("default")
+  enabled Boolean @default(true)
+
+  // AI provider settings (Deploy / OpenAI-compatible)
+  model        String  @default("zai-org/glm-5.3-flash")
+  systemPrompt String?
+  temperature  Decimal @default(0.20) @db.Decimal(3, 2)
+
+  // Drywall defaults
+  defaultScopes     String[] @default(["Framing", "Insulation", "Hang / Board", "Corner Bead", "Taping", "Mudding", "Sanding", "Level 5 / Skim", "Patch / Repair", "Cleanup"])
+  defaultTaxRate    Decimal  @default(0.13) @db.Decimal(5, 4) // Ontario HST 13%
+  quoteValidDays    Int      @default(30)
+  defaultQuoteTerms String?
+
+  // Real Telegram Bot access control (when hooked up)
+  telegramEnabled        Boolean  @default(false)
+  telegramAllowedUserIds String[] @default([]) // Telegram numeric user IDs allowed to run commands
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Persistent conversation thread (shared across Web & Telegram)
+model BillyThread {
+  id             String       @id @default(cuid())
+  channel        BillyChannel @default(WEB)
+  externalChatId String? // Telegram chat_id when channel = TELEGRAM
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // In-progress wizard state (so multi-step flows survive refreshes / Telegram turns)
+  activeFlowJson Json?
+
+  messages BillyMessage[]
+  tasks    BillyTask[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([channel, externalChatId])
+}
+
+model BillyMessage {
+  id String @id @default(cuid())
+
+  threadId String
+  thread   BillyThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  role     BillyRole
+  content  String
+  cardJson Json? // job_created, client_created, job_list, quote_ready cards
+
+  createdAt DateTime @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+/// Async AWS Lambda jobs (e.g. quote drafting, PDF generation)
+model BillyTask {
+  id     String          @id @default(cuid())
+  type   BillyTaskType
+  status BillyTaskStatus @default(QUEUED)
+
+  threadId String?
+  thread   BillyThread? @relation(fields: [threadId], references: [id], onDelete: SetNull)
+
+  jobId String?
+  job   Job?    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  inputJson  Json?
+  resultJson Json?
+  error      String?
+
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status])
+  @@index([jobId])
+  @@index([threadId])
 }
